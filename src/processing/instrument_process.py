@@ -1107,11 +1107,11 @@ def _cl61d_boundary_hours(
 ) -> int:
     """Calculate how many boundary hours to fetch from an adjacent day.
 
-    Always returns at least 1 to handle cross-midnight data.
+    Always returns at least 2 to handle cross-midnight data.
     Scales up when time offsets shift more data across the day boundary.
     """
     zero = datetime.timedelta(0)
-    hours = 1
+    hours = 2
     if direction == "previous":
         if adjacent_offset is not None and adjacent_offset < zero:
             hours = max(
