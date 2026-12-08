@@ -108,6 +108,11 @@ def _process_file(
     process_class: ProcessClass = getattr(
         instrument_process, f"Process{product_camel_case}"
     )
-    process = process_class(directory, params, uuid, processor)
+    latitude, longitude, altitude = processor.get_instrument_location(
+        params.instrument.uuid, params.site, params.date
+    )
+    process = process_class(
+        directory, params, uuid, processor, latitude, longitude, altitude
+    )
     getattr(process, f"process_{instrument_snake_case}")()
     return process.output_path
