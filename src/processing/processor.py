@@ -105,6 +105,45 @@ class Processor:
         site_dict["raw_longitude"] = np.array([t.longitude for t in locations])
         return ExtendedSite(**site_dict)
 
+    def get_instrument_location(
+        self, instrument_uuid: UUID, site: Site, date: datetime.date
+    ) -> tuple[float, float, int]:
+        """Get the first location instrument of given date.
+
+        If instrument location is not specified, defaults to the site location.
+
+        Args:
+            instrument_uuid: Instrument UUID.
+            site: Site object.
+            date: Date.
+
+        Returns:
+            Tuple of latitude, longitude and altitude.
+        """
+        payload = {"site": site.id, "date": date.isoformat()}
+        metadata = self.md_api.get(
+            f"api/instrument-pids/{instrument_uuid}/locations", payload
+        )
+        if len(metadata) == 0:
+            if site.latitude is None or site.longitude is None:
+                msg = "Latitude or longitude is not defined"
+                raise ValueError(msg)
+            return site.latitude, site.longitude, site.altitude
+        if len(metadata) > 1:
+            logging.warning(
+                "Multiple instruments locations found, using the first one."
+            )
+        latitude = metadata[0]["latitude"]
+        longitude = metadata[0]["longitude"]
+        altitude = metadata[0]["altitude"]
+        latitude = latitude if latitude is not None else site.latitude
+        longitude = longitude if longitude is not None else site.longitude
+        altitude = altitude if altitude is not None else site.altitude
+        if latitude is None or longitude is None:
+            msg = "Latitude or longitude is not defined"
+            raise ValueError(msg)
+        return latitude, longitude, altitude
+
     def get_product(
         self,
         params: ProcessParams,

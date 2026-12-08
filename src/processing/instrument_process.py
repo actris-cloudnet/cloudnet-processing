@@ -54,6 +54,9 @@ class ProcessInstrument:
         params: InstrumentParams,
         uuid: Uuid,
         processor: Processor,
+        latitude: float,
+        longitude: float,
+        altitude: int,
     ) -> None:
         self.output_path = directory / "output.nc"
         self.daily_path = directory / "daily.nc"
@@ -64,9 +67,9 @@ class ProcessInstrument:
         self.processor = processor
         self.site_meta = {
             "name": params.site.human_readable_name,
-            "latitude": params.site.latitude,
-            "longitude": params.site.longitude,
-            "altitude": params.site.altitude,
+            "latitude": latitude,
+            "longitude": longitude,
+            "altitude": altitude,
         }
         self._kwargs = self._get_kwargs()
         self._args = self._get_args()
